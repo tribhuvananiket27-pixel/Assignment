@@ -1,7 +1,7 @@
 // SearchBar component
 function SearchBar({ search, setSearchTerm }) {
   return (
-    <div className="mb-6">
+    <div>
       {/* basic search for now */}
       <input
         type="text"

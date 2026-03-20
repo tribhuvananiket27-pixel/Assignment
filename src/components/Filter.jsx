@@ -3,7 +3,7 @@
 
 function Filter({ categories, selectedCategory, setSelectedCategory }) {
   return (
-    <div className="mb-6">
+    <div>
       <select
         value={selectedCategory}
         onChange={(e) => setSelectedCategory(e.target.value)}
