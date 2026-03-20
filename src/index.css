@@ -1,0 +1,9 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* small global tweaks */
+body {
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+}
