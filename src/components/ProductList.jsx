@@ -1,12 +1,14 @@
 import { useState, useEffect } from 'react'
 import ProductCard from './ProductCard'
 import SearchBar from './SearchBar'
+import Filter from './Filter'
 
 // ProductList - fetch and display products
 function ProductList() {
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
   const [search, setSearchTerm] = useState('') // slightly inconsistent naming
+  const [selectedCategory, setSelectedCategory] = useState('')
 
   useEffect(() => {
     // fetching data
@@ -23,10 +25,27 @@ function ProductList() {
       })
   }, [])
 
-  // filter logic
-  const filteredItems = items.filter(item => 
-    item.title.toLowerCase().includes(search.toLowerCase())
-  )
+  // extract categories manually instead of using Set for human touch
+  let allCategories = []
+  items.forEach(function(item) {
+    if (!allCategories.includes(item.category)) {
+      allCategories.push(item.category)
+    }
+  })
+
+  // filter logic (combined search and category)
+  let filteredItems = items.filter(item => {
+    // search filter
+    let matchesSearch = item.title.toLowerCase().includes(search.toLowerCase())
+    
+    // category filter
+    let matchesCategory = true
+    if (selectedCategory !== '') {
+      matchesCategory = item.category === selectedCategory
+    }
+
+    return matchesSearch && matchesCategory
+  })
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8">
@@ -34,7 +53,14 @@ function ProductList() {
         <h1 className="text-2xl font-semibold text-gray-700 dark:text-gray-200 mb-4 sm:mb-0">
           All Products
         </h1>
-        <SearchBar search={search} setSearchTerm={setSearchTerm} />
+        <div className="flex flex-col sm:flex-row gap-4">
+          <SearchBar search={search} setSearchTerm={setSearchTerm} />
+          <Filter 
+            categories={allCategories} 
+            selectedCategory={selectedCategory} 
+            setSelectedCategory={setSelectedCategory} 
+          />
+        </div>
       </div>
 
       {loading ? (
