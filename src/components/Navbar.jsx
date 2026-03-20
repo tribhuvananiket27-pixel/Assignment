@@ -1,11 +1,28 @@
+import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 
 // basic navbar, nothing fancy
 function Navbar({ darkMode, setDarkMode }) {
+  const [cartCount, setCartCount] = useState(0)
+
+  useEffect(() => {
+    // simple load of cart count
+    const loadCart = () => {
+      const cart = JSON.parse(localStorage.getItem('cart')) || []
+      setCartCount(cart.length)
+    }
+    
+    loadCart()
+    
+    // listen for simple custom event from ProductDetails
+    window.addEventListener('cart_updated', loadCart)
+    return () => window.removeEventListener('cart_updated', loadCart)
+  }, [])
+
   return (
     <nav className="bg-white dark:bg-gray-800 shadow-md px-6 py-4 flex items-center justify-between">
       <Link to="/" className="text-xl font-bold text-blue-600 dark:text-blue-400">
-        🛒 ShopLite
+        🛒 ShopLite <span className="text-sm font-normal text-gray-500 ml-2">({cartCount} items)</span>
       </Link>
 
       <div className="flex items-center gap-4">

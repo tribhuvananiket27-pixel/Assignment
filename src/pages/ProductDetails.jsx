@@ -73,7 +73,19 @@ function ProductDetails() {
             </p>
           </div>
           
-          <button className="mt-8 w-full sm:w-auto bg-blue-600 text-white font-semibold py-3 px-8 rounded-lg hover:bg-blue-700 transition shadow">
+          <button 
+            onClick={() => {
+              // very simple cart logic
+              let cart = JSON.parse(localStorage.getItem('cart')) || []
+              cart.push(product)
+              localStorage.setItem('cart', JSON.stringify(cart))
+              
+              // trigger update on navbar
+              window.dispatchEvent(new Event('cart_updated'))
+              alert('Added to cart!')
+            }}
+            className="mt-8 w-full sm:w-auto bg-blue-600 text-white font-semibold py-3 px-8 rounded-lg hover:bg-blue-700 transition shadow"
+          >
             Add to Cart
           </button>
         </div>

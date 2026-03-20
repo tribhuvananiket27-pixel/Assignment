@@ -9,6 +9,8 @@ function ProductList() {
   const [loading, setLoading] = useState(true)
   const [search, setSearchTerm] = useState('') // slightly inconsistent naming
   const [selectedCategory, setSelectedCategory] = useState('')
+  const [currentPage, setCurrentPage] = useState(1)
+  const itemsPerPage = 8
 
   const [error, setError] = useState(null)
 
@@ -54,6 +56,12 @@ function ProductList() {
     return matchesSearch && matchesCategory
   })
 
+  // basic pagination logic
+  const indexOfLastItem = currentPage * itemsPerPage
+  const indexOfFirstItem = indexOfLastItem - itemsPerPage
+  const currentItems = filteredItems.slice(indexOfFirstItem, indexOfLastItem)
+  const totalPages = Math.ceil(filteredItems.length / itemsPerPage)
+
   return (
     <div className="max-w-7xl mx-auto px-4 py-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6">
@@ -75,15 +83,38 @@ function ProductList() {
       ) : loading ? (
         <p className="text-gray-500 text-center mt-20 text-lg">Loading products...</p>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-          {filteredItems.length === 0 ? (
-            <p className="text-gray-500 col-span-full text-center py-10">No products found matching your search.</p>
-          ) : (
-            filteredItems.map((item) => (
-              <ProductCard key={item.id} product={item} />
-            ))
+        <>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {currentItems.length === 0 ? (
+              <p className="text-gray-500 col-span-full text-center py-10">No products found matching your search.</p>
+            ) : (
+              currentItems.map((item) => (
+                <ProductCard key={item.id} product={item} />
+              ))
+            )}
+          </div>
+          
+          {/* simple pagination controls */}
+          {totalPages > 1 && (
+            <div className="flex justify-center items-center gap-4 mt-10">
+              <button 
+                onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+                disabled={currentPage === 1}
+                className="px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200 rounded disabled:opacity-50"
+              >
+                Previous
+              </button>
+              <span className="text-gray-600 dark:text-gray-400">Page {currentPage} of {totalPages}</span>
+              <button 
+                onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
+                disabled={currentPage === totalPages}
+                className="px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200 rounded disabled:opacity-50"
+              >
+                Next
+              </button>
+            </div>
           )}
-        </div>
+        </>
       )}
     </div>
   )
