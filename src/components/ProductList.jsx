@@ -10,19 +10,26 @@ function ProductList() {
   const [search, setSearchTerm] = useState('') // slightly inconsistent naming
   const [selectedCategory, setSelectedCategory] = useState('')
 
+  const [error, setError] = useState(null)
+
   useEffect(() => {
-    // fetching data
-    fetch('https://fakestoreapi.com/products')
-      .then((res) => res.json())
-      .then((data) => {
+    // fetching data with try-catch
+    const fetchData = async () => {
+      try {
+        const res = await fetch('https://fakestoreapi.com/products')
+        if (!res.ok) throw new Error('Network response was not ok')
+        const data = await res.json()
         console.log('got data from api:', data) // debug log
         setItems(data)
         setLoading(false)
-      })
-      .catch((err) => {
+      } catch (err) {
         console.error('error fetching!', err)
+        setError('Failed to load products. Please try again later.')
         setLoading(false)
-      })
+      }
+    }
+    
+    fetchData()
   }, [])
 
   // extract categories manually instead of using Set for human touch
@@ -63,7 +70,9 @@ function ProductList() {
         </div>
       </div>
 
-      {loading ? (
+      {error ? (
+        <p className="text-red-500 text-center mt-20 text-lg">{error}</p>
+      ) : loading ? (
         <p className="text-gray-500 text-center mt-20 text-lg">Loading products...</p>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">

@@ -6,27 +6,37 @@ function ProductDetails() {
   const { id } = useParams()
   const [product, setProduct] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
 
   useEffect(() => {
-    // fetch data again instead of passing state (keeps it simple for now)
-    fetch(`https://fakestoreapi.com/products/${id}`)
-      .then((res) => res.json())
-      .then((data) => {
+    const fetchProductDetails = async () => {
+      try {
+        // fetch data again instead of passing state (keeps it simple for now)
+        const res = await fetch(`https://fakestoreapi.com/products/${id}`)
+        if (!res.ok) throw new Error('Network response was not ok')
+        const data = await res.json()
         setProduct(data)
         setLoading(false)
-      })
-      .catch((err) => {
+      } catch (err) {
         console.error('Failed to fetch product details', err)
+        setError('Something went wrong fetching this product.')
         setLoading(false)
-      })
+      }
+    }
+
+    fetchProductDetails()
   }, [id])
 
   if (loading) {
-    return <div className="text-center py-20 text-gray-500">Loading details...</div>
+    return <div className="text-center py-20 text-gray-500 text-lg">Loading...</div>
+  }
+
+  if (error) {
+    return <div className="text-center py-20 text-red-500 text-lg">{error}</div>
   }
 
   if (!product) {
-    return <div className="text-center py-20 text-red-500">Product not found</div>
+    return <div className="text-center py-20 text-red-500 text-lg">Product not found</div>
   }
 
   return (
